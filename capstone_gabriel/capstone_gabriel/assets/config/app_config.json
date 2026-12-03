@@ -1,0 +1,8 @@
+{
+  "appName": "CampusDay",
+  "authEmailDomain": "campusday.app",
+  "tileUrlTemplate": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "userAgentPackageName": "com.example.capstone_gabrie",
+  "photoFolderName": "photos",
+  "defaultMapZoom": 15.0
+}

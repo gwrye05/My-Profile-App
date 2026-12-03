@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "337107215741",
+    "project_id": "campusday-6e08c",
+    "storage_bucket": "campusday-6e08c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:337107215741:android:34e11cc9c1380895791814",
+        "android_client_info": {
+          "package_name": "com.example.capstone_gabrie"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAGWPD3CoeSJyhihF72CNWPOeHqziXTLog"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
