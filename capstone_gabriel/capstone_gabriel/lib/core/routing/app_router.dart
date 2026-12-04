@@ -6,9 +6,12 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/registration_screen.dart';
 import '../../features/dashboard/presentation/home_screen.dart';
+import '../../features/events/presentation/calendar_screen.dart';
+import '../../features/events/presentation/event_form_screen.dart';
+import '../../features/maps/presentation/map_screen.dart';
+import '../widgets/placeholder_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // Re-run redirects when auth changes without rebuilding the whole router.
   final refresh = ValueNotifier<int>(0);
   ref.listen(authStateProvider, (_, __) => refresh.value++);
   ref.onDispose(refresh.dispose);
@@ -31,6 +34,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/register', builder: (_, __) => const RegistrationScreen()),
       GoRoute(path: '/forgot', builder: (_, __) => const ForgotPasswordScreen()),
       GoRoute(path: '/today', builder: (_, __) => const HomeScreen()),
+      GoRoute(path: '/calendar', builder: (_, __) => const CalendarScreen()),
+      GoRoute(path: '/map', builder: (_, __) => const MapScreen()),
+      GoRoute(
+        path: '/map/pick',
+        builder: (_, __) => const MapScreen(pickMode: true),
+      ),
+      GoRoute(
+        path: '/places',
+        builder: (_, __) => const PlaceholderScreen(title: 'Places'),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (_, __) => const PlaceholderScreen(title: 'Settings'),
+      ),
+      // '/event/new' must stay above '/event/:id' or "new" is read as an id.
+      GoRoute(
+        path: '/event/new',
+        builder: (_, s) => EventFormScreen(
+          initialDate: DateTime.tryParse(s.uri.queryParameters['date'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/event/:id',
+        builder: (_, s) => EventFormScreen(eventId: s.pathParameters['id']),
+      ),
     ],
   );
 });
