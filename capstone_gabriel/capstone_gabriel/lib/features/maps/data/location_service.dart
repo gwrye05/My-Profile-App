@@ -3,6 +3,8 @@ import 'package:geolocator/geolocator.dart';
 import '../domain/map_location.dart';
 
 class LocationService {
+  final Geocoding _geocoding = Geocoding();
+
   Future<Position> currentPosition() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const LocationFailure('Location is turned off on this device.');
@@ -27,17 +29,21 @@ class LocationService {
   }
 
   Future<({double lat, double lng})?> geocode(String address) async {
-    final results = await locationFromAddress(address);
+    final results = await _geocoding.locationFromAddress(address);
     if (results.isEmpty) return null;
     return (lat: results.first.latitude, lng: results.first.longitude);
   }
 
   Future<String> reverse(double lat, double lng) async {
-    final marks = await placemarkFromCoordinates(lat, lng);
+    final marks = await _geocoding.placemarkFromCoordinates(lat, lng);
     if (marks.isEmpty) return '';
     final p = marks.first;
-    return [p.street, p.locality, p.administrativeArea, p.postalCode]
-        .where((s) => s != null && s.isNotEmpty)
-        .join(', ');
+    final parts = <String>[
+      p.street ?? '',
+      p.locality ?? '',
+      p.administrativeArea ?? '',
+      p.postalCode ?? '',
+    ].where((s) => s.isNotEmpty);
+    return parts.join(', ');
   }
 }
