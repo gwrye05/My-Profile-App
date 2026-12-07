@@ -10,6 +10,7 @@ import '../../features/events/presentation/calendar_screen.dart';
 import '../../features/events/presentation/event_form_screen.dart';
 import '../../features/maps/presentation/map_screen.dart';
 import '../widgets/placeholder_screen.dart';
+import '../../features/dashboard/presentation/settings_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -46,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/settings',
-        builder: (_, __) => const PlaceholderScreen(title: 'Settings'),
+        builder: (_, __) => const SettingsScreen(),
       ),
       // '/event/new' must stay above '/event/:id' or "new" is read as an id.
       GoRoute(
