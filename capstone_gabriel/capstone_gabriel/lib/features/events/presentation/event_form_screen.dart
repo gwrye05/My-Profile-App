@@ -7,12 +7,25 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../maps/domain/map_location.dart';
 import '../../maps/presentation/map_providers.dart';
 import '../domain/event_item.dart';
+import 'alarm_screen.dart';
 import 'event_providers.dart';
 
 class EventFormScreen extends ConsumerStatefulWidget {
   final String? eventId; // null = add, otherwise edit
   final DateTime? initialDate; // pre-selected day when adding
-  const EventFormScreen({super.key, this.eventId, this.initialDate});
+  final String? initialTitle;
+  final String? initialLocation;
+  final double? initialLat;
+  final double? initialLng;
+  const EventFormScreen({
+    super.key,
+    this.eventId,
+    this.initialDate,
+    this.initialTitle,
+    this.initialLocation,
+    this.initialLat,
+    this.initialLng,
+  });
 
   @override
   ConsumerState<EventFormScreen> createState() => _EventFormScreenState();
@@ -28,6 +41,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   bool _busy = false;
   double? _lat;
   double? _lng;
+  DateTime? _reminderAt; // UTC
 
   @override
   void initState() {
@@ -37,6 +51,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     _when = base == null
         ? DateTime(now.year, now.month, now.day, now.hour)
         : DateTime(base.year, base.month, base.day, now.hour);
+
+    _title.text = widget.initialTitle ?? '';
+    _location.text = widget.initialLocation ?? '';
+    _lat = widget.initialLat;
+    _lng = widget.initialLng;
 
     final id = widget.eventId;
     if (id != null) {
@@ -50,6 +69,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
           _when = e.timeInfo.toLocal();
           _lat = e.latitude;
           _lng = e.longitude;
+          _reminderAt = e.reminderAt;
         }
       }
     }
@@ -62,6 +82,15 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     super.dispose();
   }
 
+  /// Changes the start time and moves any reminder by the same amount.
+  void _setWhen(DateTime next) {
+    final delta = next.difference(_when);
+    setState(() {
+      if (_reminderAt != null) _reminderAt = _reminderAt!.add(delta);
+      _when = next;
+    });
+  }
+
   Future<void> _pickDate() async {
     final d = await showDatePicker(
       context: context,
@@ -70,8 +99,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       lastDate: DateTime(2100),
     );
     if (d != null) {
-      setState(() =>
-          _when = DateTime(d.year, d.month, d.day, _when.hour, _when.minute));
+      _setWhen(DateTime(d.year, d.month, d.day, _when.hour, _when.minute));
     }
   }
 
@@ -79,8 +107,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     final t = await showTimePicker(
         context: context, initialTime: TimeOfDay.fromDateTime(_when));
     if (t != null) {
-      setState(() => _when =
-          DateTime(_when.year, _when.month, _when.day, t.hour, t.minute));
+      _setWhen(DateTime(_when.year, _when.month, _when.day, t.hour, t.minute));
     }
   }
 
@@ -93,6 +120,19 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
         _lng = loc.longitude;
       });
     }
+  }
+
+  Future<void> _openAlarm() async {
+    final title = _title.text.trim();
+    final result = await context.push<AlarmResult>(
+      '/alarm',
+      extra: AlarmArgs(
+        title: title.isEmpty ? 'Untitled' : title,
+        start: _when,
+        current: _reminderAt,
+      ),
+    );
+    if (result != null) setState(() => _reminderAt = result.reminderAt);
   }
 
   Future<void> _save() async {
@@ -126,7 +166,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
         userId: _existing?.userId ?? user.uid,
         latitude: lat,
         longitude: lng,
-        reminderAt: _existing?.reminderAt,
+        reminderAt: _reminderAt,
       );
       await ref.read(eventsProvider.notifier).save(item);
       if (mounted) context.pop();
@@ -225,6 +265,19 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.alarm),
+                title: const Text('Reminder'),
+                subtitle: Text(_reminderAt == null
+                    ? 'None'
+                    : DateFormat('EEE, MMM d · h:mm a')
+                        .format(_reminderAt!.toLocal())),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openAlarm,
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton(

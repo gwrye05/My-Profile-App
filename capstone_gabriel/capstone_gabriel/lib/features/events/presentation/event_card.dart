@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../domain/event_item.dart';
 
@@ -59,17 +60,32 @@ class EventCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$_label · ${formatWhen(item.timeInfo.toLocal())}',
-                          style: t.labelMedium?.copyWith(
-                              color: _color, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      Text(item.title,
-                          style: t.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700)),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '$_label · ${formatWhen(item.timeInfo.toLocal())}',
+                              style: t.labelMedium?.copyWith(
+                                color: _color,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (item.reminderAt != null)
+                            Icon(Icons.alarm, size: 16, color: _color),
+                        ],
+                      ),
+                      Text(
+                        item.title,
+                        style: t.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       if (item.location.isNotEmpty)
-                        Text(item.location,
-                            style: t.bodySmall
-                                ?.copyWith(color: AppColors.muted)),
+                        Text(
+                          item.location,
+                          style: t.bodySmall?.copyWith(color: AppColors.muted),
+                        ),
                     ],
                   ),
                 ),
